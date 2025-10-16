@@ -8,7 +8,7 @@ import winterSound from './assets/sounds/winter.mp3';
 import rainIcon from './assets/icons/cloud-rain.svg';
 import snowIcon from './assets/icons/cloud-snow.svg';
 import sunIcon from './assets/icons/sun.svg';
-// import pauseIcon from './assets/icons/pause.svg';
+import pauseIcon from './assets/icons/pause.svg';
 
 const sounds = [
 	{
@@ -57,6 +57,7 @@ class NatureSounds {
 
 	async handleSoundPlay(sound) {
 		if (this.currentSound && this.currentSound.id === sound.id) {
+			this.togglePlayPauseIcon();
 			this.togglePlayPause();
 			return;
 		}
@@ -64,19 +65,24 @@ class NatureSounds {
 		if (this.currentAudio) {
 			this.currentAudio.pause();
 			this.currentAudio.currentTime = 0;
+			this.currentSound.isplaying = false;
+			this.togglePlayPauseIcon();
 		}
 
 		this.currentAudio = new Audio(sound.sound);
 
 		this.currentSound = {
 			id: sound.id,
+			icon: sound.icon,
+			name: sound.name,
 			isplaying: false,
 		};
 
 		try {
 			await this.currentAudio.play();
-			this.changeBackground(sound.background);
 			this.currentSound.isplaying = true;
+			this.changeBackground(sound.background);
+			this.updateButtonState(sound.id);
 		} catch (error) {
 			console.error('Ошибка воспроизведения:', error.message);
 		}
@@ -94,6 +100,22 @@ class NatureSounds {
 
 	changeBackground(backgroundImage) {
 		document.body.style.backgroundImage = `url(${backgroundImage})`;
+	}
+
+	updateButtonState(activeSoundId) {
+		document.querySelectorAll('.sound-btn').forEach((btn) => {
+			btn.classList.toggle('active', btn.dataset.soundId === activeSoundId);
+		});
+	}
+
+	togglePlayPauseIcon() {
+		const currentSoundButton = document.querySelector(`[data-sound-id=${this.currentSound.id}]`);
+
+		if (this.currentSound.isplaying) {
+			currentSoundButton.innerHTML = `<img src="${pauseIcon}" alt="paused" />`;
+		} else {
+			currentSoundButton.innerHTML = `<img src="${this.currentSound.icon}" alt="${this.currentSound.name}" />`;
+		}
 	}
 
 	init() {
