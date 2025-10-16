@@ -50,8 +50,46 @@ class NatureSounds {
 			button.dataset.soundId = sound.id;
 			button.innerHTML = `<img src="${sound.icon}" alt="${sound.name}" />`;
 			button.style.backgroundImage = `url(${sound.background})`;
+			button.addEventListener('click', () => this.handleSoundPlay(sound));
 			container.appendChild(button);
 		});
+	}
+
+	async handleSoundPlay(sound) {
+		if (this.currentSound && this.currentSound.id === sound.id) {
+			this.togglePlayPause();
+			return;
+		}
+
+		if (this.currentAudio) {
+			this.currentAudio.pause();
+			this.currentAudio.currentTime = 0;
+		}
+
+		this.currentAudio = new Audio(sound.sound);
+
+		this.currentSound = {
+			id: sound.id,
+			isplaying: false,
+		};
+
+		try {
+			await this.currentAudio.play();
+
+			this.currentSound.isplaying = true;
+		} catch (error) {
+			console.error('Ошибка воспроизведения:', error.message);
+		}
+	}
+
+	async togglePlayPause() {
+		if (this.currentSound.isplaying) {
+			this.currentAudio.pause();
+			this.currentSound.isplaying = false;
+		} else {
+			await this.currentAudio.play();
+			this.currentSound.isplaying = true;
+		}
 	}
 
 	init() {
