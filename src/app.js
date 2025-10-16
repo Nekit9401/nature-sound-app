@@ -75,7 +75,7 @@ class NatureSounds {
 
 		try {
 			await this.currentAudio.play();
-
+			this.changeBackground(sound.background);
 			this.currentSound.isplaying = true;
 		} catch (error) {
 			console.error('Ошибка воспроизведения:', error.message);
@@ -90,6 +90,10 @@ class NatureSounds {
 			await this.currentAudio.play();
 			this.currentSound.isplaying = true;
 		}
+	}
+
+	changeBackground(backgroundImage) {
+		document.body.style.backgroundImage = `url(${backgroundImage})`;
 	}
 
 	init() {
