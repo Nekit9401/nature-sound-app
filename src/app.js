@@ -62,10 +62,12 @@ class NatureSounds {
 	}
 
 	setupVolumeControl() {
+		// Настройка слайдера громкости
 		const volumeSlider = document.getElementById('volumeSlider');
 		const volumeValue = document.getElementById('volumeValue');
 
 		volumeSlider.addEventListener('input', (e) => {
+			// Обновление громкости при перемещении ползунка
 			const sliderValue = e.target.value;
 			this.currentVolume = sliderValue / 100;
 			volumeValue.textContent = `${sliderValue}%`;
@@ -74,19 +76,23 @@ class NatureSounds {
 	}
 
 	applyVolumeToCurrentAudio() {
+		// Применение текущей громкости к активному аудио
 		if (this.currentAudio) {
 			this.currentAudio.volume = this.currentVolume;
 		}
 	}
 
 	async handleSoundPlay(sound) {
+		// Основной метод воспроизведения звука
 		if (this.currentSound && this.currentSound.id === sound.id) {
+			// Переключение паузы/воспроизведения если звук уже активен
 			this.togglePlayPauseIcon();
 			this.togglePlayPause();
 			return;
 		}
 
 		if (this.currentAudio) {
+			// Остановка предыдущего звука
 			this.currentAudio.pause();
 			this.currentAudio.currentTime = 0;
 			this.currentSound.isplaying = false;
@@ -107,6 +113,7 @@ class NatureSounds {
 		try {
 			await this.currentAudio.play();
 			this.currentSound.isplaying = true;
+			// Обновление интерфейса при успешном воспроизведении
 			this.changeBackground(sound.background);
 			this.updateButtonState(sound.id);
 		} catch (error) {
@@ -115,6 +122,7 @@ class NatureSounds {
 	}
 
 	async togglePlayPause() {
+		// Переключение между воспроизведением и паузой
 		if (this.currentSound.isplaying) {
 			this.currentAudio.pause();
 			this.currentSound.isplaying = false;
@@ -125,16 +133,19 @@ class NatureSounds {
 	}
 
 	changeBackground(backgroundImage) {
+		// Изменение фонового изображения
 		document.body.style.backgroundImage = `url(${backgroundImage})`;
 	}
 
 	updateButtonState(activeSoundId) {
+		// Обновление состояния кнопок (активная/неактивная)
 		document.querySelectorAll('.sound-btn').forEach((btn) => {
 			btn.classList.toggle('active', btn.dataset.soundId === activeSoundId);
 		});
 	}
 
 	togglePlayPauseIcon() {
+		// Смена иконки на кнопке (пауза/звук)
 		const currentSoundButton = document.querySelector(`[data-sound-id=${this.currentSound.id}]`);
 
 		if (this.currentSound.isplaying) {
@@ -146,5 +157,6 @@ class NatureSounds {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+	// Инициализация приложения после загрузки DOM
 	new NatureSounds();
 });
