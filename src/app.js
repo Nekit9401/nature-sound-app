@@ -38,7 +38,13 @@ class NatureSounds {
 	constructor() {
 		this.currentSound = null;
 		this.currentAudio = null;
+		this.currentVolume = 0.5;
 		this.init();
+	}
+
+	init() {
+		this.createSoundButtons();
+		this.setupVolumeControl();
 	}
 
 	createSoundButtons() {
@@ -53,6 +59,24 @@ class NatureSounds {
 			button.addEventListener('click', () => this.handleSoundPlay(sound));
 			container.appendChild(button);
 		});
+	}
+
+	setupVolumeControl() {
+		const volumeSlider = document.getElementById('volumeSlider');
+		const volumeValue = document.getElementById('volumeValue');
+
+		volumeSlider.addEventListener('input', (e) => {
+			const sliderValue = e.target.value;
+			this.currentVolume = sliderValue / 100;
+			volumeValue.textContent = `${sliderValue}%`;
+			this.applyVolumeToCurrentAudio();
+		});
+	}
+
+	applyVolumeToCurrentAudio() {
+		if (this.currentAudio) {
+			this.currentAudio.volume = this.currentVolume;
+		}
 	}
 
 	async handleSoundPlay(sound) {
@@ -77,6 +101,8 @@ class NatureSounds {
 			name: sound.name,
 			isplaying: false,
 		};
+
+		this.applyVolumeToCurrentAudio();
 
 		try {
 			await this.currentAudio.play();
@@ -116,10 +142,6 @@ class NatureSounds {
 		} else {
 			currentSoundButton.innerHTML = `<img src="${this.currentSound.icon}" alt="${this.currentSound.name}" />`;
 		}
-	}
-
-	init() {
-		this.createSoundButtons();
 	}
 }
 
