@@ -1,3 +1,64 @@
 import './index.css';
+import rainyBg from './assets/image/rainy-bg.jpg';
+import summerBg from './assets/image/summer-bg.jpg';
+import winterBg from './assets/image/winter-bg.jpg';
+import rainSound from './assets/sounds/rain.mp3';
+import summerSound from './assets/sounds/summer.mp3';
+import winterSound from './assets/sounds/winter.mp3';
+import rainIcon from './assets/icons/cloud-rain.svg';
+import snowIcon from './assets/icons/cloud-snow.svg';
+import sunIcon from './assets/icons/sun.svg';
+// import pauseIcon from './assets/icons/pause.svg';
 
-console.log('Hello World');
+const sounds = [
+	{
+		id: 'rain',
+		name: 'Дождь',
+		sound: rainSound,
+		icon: rainIcon,
+		background: rainyBg,
+	},
+	{
+		id: 'winter',
+		name: 'Зима',
+		sound: winterSound,
+		icon: snowIcon,
+		background: winterBg,
+	},
+	{
+		id: 'summer',
+		name: 'Лето',
+		sound: summerSound,
+		icon: sunIcon,
+		background: summerBg,
+	},
+];
+
+class NatureSounds {
+	constructor() {
+		this.currentSound = null;
+		this.currentAudio = null;
+		this.init();
+	}
+
+	createSoundButtons() {
+		const container = document.querySelector('.sounds-container');
+
+		sounds.forEach((sound) => {
+			const button = document.createElement('button');
+			button.className = 'sound-btn';
+			button.dataset.soundId = sound.id;
+			button.innerHTML = `<img src="${sound.icon}" alt="${sound.name}" />`;
+			button.style.backgroundImage = `url(${sound.background})`;
+			container.appendChild(button);
+		});
+	}
+
+	init() {
+		this.createSoundButtons();
+	}
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+	new NatureSounds();
+});
