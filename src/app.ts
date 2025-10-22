@@ -10,7 +10,28 @@ import snowIcon from './assets/icons/cloud-snow.svg';
 import sunIcon from './assets/icons/sun.svg';
 import pauseIcon from './assets/icons/pause.svg';
 
-const sounds = [
+/**
+ * Типизация конфигурации звука
+ */
+interface ISoundConfig {
+	id: string;
+	name: string;
+	sound: string;
+	icon: string;
+	background: string;
+}
+
+interface ICurrentSound {
+	id: string;
+	icon: string;
+	name: string;
+	isPlaying: boolean;
+}
+
+/**
+ * Массив конфигураций звуков
+ */
+const sounds: ISoundConfig[] = [
 	{
 		id: 'rain',
 		name: 'Дождь',
@@ -34,129 +55,224 @@ const sounds = [
 	},
 ];
 
+const INITIAL_VOLUME: number = 0.5;
+
+/**
+ * Основной класс приложения NatureSounds
+ */
 class NatureSounds {
+	private currentSound: ICurrentSound | null = null;
+	private currentAudio: HTMLAudioElement | null = null;
+	private currentVolume: number = INITIAL_VOLUME;
+	private soundButtons: HTMLButtonElement[] = [];
+
 	constructor() {
-		this.currentSound = null;
-		this.currentAudio = null;
-		this.currentVolume = 0.5;
 		this.init();
 	}
 
-	init() {
-		this.createSoundButtons();
+	/**
+	 * Инициализация приложения
+	 */
+	private init(): void {
+		this.createSoundButtonsList();
 		this.setupVolumeControl();
 	}
 
-	createSoundButtons() {
+	/**
+	 * Создание отдельной кнопки для звука
+	 * @param sound Конфигурация звука
+	 * @returns Созданная кнопка
+	 */
+	private createSoundButton(sound: ISoundConfig): HTMLButtonElement {
+		const button = document.createElement('button');
+		button.className = 'sound-btn';
+		button.dataset.soundId = sound.id;
+
+		// Безопасное создание SVG-иконки
+		const icon = new Image();
+		icon.src = sound.icon;
+		icon.alt = sound.name;
+		button.appendChild(icon);
+
+		// Установка фона
+		button.style.backgroundImage = `url(${sound.background})`;
+
+		// Добавление обработчика
+		button.addEventListener('click', () => this.handleSoundPlay(sound));
+
+		return button;
+	}
+
+	/**
+	 * Создание ряда кнопок для воспроизведения звуков
+	 */
+	private createSoundButtonsList(): void {
 		const container = document.querySelector('.sounds-container');
 
+		if (!container) return;
+
 		sounds.forEach((sound) => {
-			const button = document.createElement('button');
-			button.className = 'sound-btn';
-			button.dataset.soundId = sound.id;
-			button.innerHTML = `<img src="${sound.icon}" alt="${sound.name}" />`;
-			button.style.backgroundImage = `url(${sound.background})`;
-			button.addEventListener('click', () => this.handleSoundPlay(sound));
+			const button = this.createSoundButton(sound);
 			container.appendChild(button);
+			this.soundButtons.push(button);
 		});
 	}
 
-	setupVolumeControl() {
-		// Настройка слайдера громкости
-		const volumeSlider = document.getElementById('volumeSlider');
-		const volumeValue = document.getElementById('volumeValue');
+	/**
+	 * Настройка контроллера громкости
+	 */
+	private setupVolumeControl(): void {
+		const volumeSlider = document.getElementById('volumeSlider') as HTMLInputElement;
+		const volumeValue = document.getElementById('volumeValue') as HTMLElement;
 
-		volumeSlider.addEventListener('input', (e) => {
-			// Обновление громкости при перемещении ползунка
-			const sliderValue = e.target.value;
-			this.currentVolume = sliderValue / 100;
-			volumeValue.textContent = `${sliderValue}%`;
-			this.applyVolumeToCurrentAudio();
-		});
+		if (volumeSlider && volumeValue) {
+			volumeSlider.addEventListener('input', (e) => {
+				const target = e.currentTarget as HTMLInputElement;
+				const sliderValue = target.value;
+				this.currentVolume = parseInt(sliderValue) / 100;
+				volumeValue.textContent = `${sliderValue}%`;
+				this.applyVolumeToCurrentAudio();
+			});
+		}
 	}
 
-	applyVolumeToCurrentAudio() {
-		// Применение текущей громкости к активному аудио
+	/**
+	 * Применяет текущую громкость к активному аудио
+	 */
+	private applyVolumeToCurrentAudio(): void {
 		if (this.currentAudio) {
 			this.currentAudio.volume = this.currentVolume;
 		}
 	}
 
-	async handleSoundPlay(sound) {
-		// Основной метод воспроизведения звука
+	/**
+	 * Основной метод воспроизведения звука
+	 * @param sound Конфигурация звука
+	 */
+	private async handleSoundPlay(sound: ISoundConfig): Promise<void> {
+		// Если звук уже воспроизводится - переключаем паузу
 		if (this.currentSound && this.currentSound.id === sound.id) {
-			// Переключение паузы/воспроизведения если звук уже активен
-			this.togglePlayPauseIcon();
-			this.togglePlayPause();
+			await this.togglePlayPause();
 			return;
 		}
 
+		// Останавливаем предыдущий звук
 		if (this.currentAudio) {
-			// Остановка предыдущего звука
-			this.currentAudio.pause();
-			this.currentAudio.currentTime = 0;
-			this.currentSound.isplaying = false;
-			this.togglePlayPauseIcon();
+			this.stopCurrentAudio();
 		}
 
+		// Создаем новый аудио
 		this.currentAudio = new Audio(sound.sound);
-
 		this.currentSound = {
 			id: sound.id,
 			icon: sound.icon,
 			name: sound.name,
-			isplaying: false,
+			isPlaying: false,
 		};
 
 		this.applyVolumeToCurrentAudio();
 
 		try {
 			await this.currentAudio.play();
-			this.currentSound.isplaying = true;
-			// Обновление интерфейса при успешном воспроизведении
+			this.currentSound.isPlaying = true;
 			this.changeBackground(sound.background);
 			this.updateButtonState(sound.id);
 		} catch (error) {
-			console.error('Ошибка воспроизведения:', error.message);
+			console.error('Ошибка воспроизведения:');
 		}
 	}
 
-	async togglePlayPause() {
-		// Переключение между воспроизведением и паузой
-		if (this.currentSound.isplaying) {
-			this.currentAudio.pause();
-			this.currentSound.isplaying = false;
+	/**
+	 * Переключает состояние воспроизведения
+	 */
+	private async togglePlayPause(): Promise<void> {
+		if (!this.currentAudio || !this.currentSound) return;
+
+		if (this.currentSound.isPlaying) {
+			this.pauseAudio();
 		} else {
-			await this.currentAudio.play();
-			this.currentSound.isplaying = true;
+			await this.playAudio();
 		}
 	}
 
-	changeBackground(backgroundImage) {
-		// Изменение фонового изображения
+	/**
+	 * Воспроизводит аудио
+	 */
+	private async playAudio(): Promise<void> {
+		if (this.currentAudio && this.currentSound) {
+			await this.currentAudio.play();
+			this.togglePlayPauseIcon();
+			this.currentSound.isPlaying = true;
+		}
+	}
+
+	/**
+	 * Приостанавливает аудио
+	 */
+	private pauseAudio(): void {
+		if (this.currentAudio && this.currentSound) {
+			this.currentAudio.pause();
+			this.togglePlayPauseIcon();
+			this.currentSound.isPlaying = false;
+		}
+	}
+
+	/**
+	 * Останавливает текущий звук
+	 */
+	private stopCurrentAudio(): void {
+		if (this.currentAudio && this.currentSound) {
+			this.currentAudio.pause();
+			this.currentAudio.currentTime = 0;
+			this.currentSound.isPlaying = false;
+			this.togglePlayPauseIcon();
+
+			// Освобождение ресурсов
+			this.currentAudio.src = '';
+			this.currentAudio = null;
+		}
+	}
+
+	/**
+	 * Переключает иконку кнопки в зависимости от состояния воспроизведения
+	 */
+	private togglePlayPauseIcon(): void {
+		if (!this.currentSound) return;
+
+		const currentButton = document.querySelector<HTMLButtonElement>(`[data-sound-id=${this.currentSound.id}]`);
+
+		if (currentButton) {
+			currentButton.innerHTML = ''; // Очистка предыдущего содержимого
+
+			const icon = new Image();
+			icon.src = this.currentSound.isPlaying ? pauseIcon : this.currentSound.icon;
+			icon.alt = this.currentSound.isPlaying ? 'paused' : this.currentSound.name;
+			currentButton.appendChild(icon);
+		}
+	}
+
+	/**
+	 * Изменяет фоновое изображение
+	 * @param backgroundImage Путь к фоновому изображению
+	 */
+	private changeBackground(backgroundImage: string): void {
 		document.body.style.backgroundImage = `url(${backgroundImage})`;
 	}
 
-	updateButtonState(activeSoundId) {
-		// Обновление состояния кнопок (активная/неактивная)
-		document.querySelectorAll('.sound-btn').forEach((btn) => {
+	/**
+	 * Обновляет состояние кнопок
+	 * @param activeSoundId ID активного звука
+	 */
+	private updateButtonState(activeSoundId: string): void {
+		this.soundButtons.forEach((btn) => {
 			btn.classList.toggle('active', btn.dataset.soundId === activeSoundId);
 		});
 	}
-
-	togglePlayPauseIcon() {
-		// Смена иконки на кнопке (пауза/звук)
-		const currentSoundButton = document.querySelector(`[data-sound-id=${this.currentSound.id}]`);
-
-		if (this.currentSound.isplaying) {
-			currentSoundButton.innerHTML = `<img src="${pauseIcon}" alt="paused" />`;
-		} else {
-			currentSoundButton.innerHTML = `<img src="${this.currentSound.icon}" alt="${this.currentSound.name}" />`;
-		}
-	}
 }
 
+/**
+ * Инициализация приложения после загрузки DOM
+ */
 document.addEventListener('DOMContentLoaded', () => {
-	// Инициализация приложения после загрузки DOM
 	new NatureSounds();
 });
