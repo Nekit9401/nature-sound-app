@@ -22,7 +22,7 @@ enum SoundId {
 /**
  * Типизация конфигурации звука
  */
-interface ISoundConfig {
+interface SoundConfig {
 	id: SoundId;
 	name: string;
 	sound: string;
@@ -33,7 +33,7 @@ interface ISoundConfig {
 /**
  * Типизация текущего воспроизводимого звука
  */
-interface ICurrentSound {
+interface CurrentSound {
 	id: SoundId;
 	icon: string;
 	name: string;
@@ -43,7 +43,7 @@ interface ICurrentSound {
 /**
  * Массив конфигураций звуков
  */
-const sounds: ISoundConfig[] = [
+const sounds: SoundConfig[] = [
 	{
 		id: SoundId.rain,
 		name: 'Дождь',
@@ -76,7 +76,7 @@ const INITIAL_VOLUME: number = 0.5;
  * Основной класс приложения NatureSounds
  */
 class NatureSounds {
-	private currentSound: ICurrentSound | null = null;
+	private currentSound: CurrentSound | null = null;
 	private currentAudio: HTMLAudioElement | null = null;
 	private currentVolume: number = INITIAL_VOLUME;
 	private soundButtons: HTMLButtonElement[] = [];
@@ -98,7 +98,7 @@ class NatureSounds {
 	 * @param sound Конфигурация звука
 	 * @returns Созданная кнопка
 	 */
-	private createSoundButton(sound: ISoundConfig): HTMLButtonElement {
+	private createSoundButton(sound: SoundConfig): HTMLButtonElement {
 		const button = document.createElement('button');
 		button.className = 'sound-btn';
 		button.dataset.soundId = sound.id;
@@ -164,7 +164,7 @@ class NatureSounds {
 	 * Основной метод воспроизведения звука
 	 * @param sound Конфигурация звука
 	 */
-	private async handleSoundPlay(sound: ISoundConfig): Promise<void> {
+	private async handleSoundPlay(sound: SoundConfig): Promise<void> {
 		// Если звук уже воспроизводится - переключаем паузу
 		if (this.currentSound && this.currentSound.id === sound.id) {
 			await this.togglePlayPause();
