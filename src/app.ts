@@ -11,18 +11,30 @@ import sunIcon from './assets/icons/sun.svg';
 import pauseIcon from './assets/icons/pause.svg';
 
 /**
+ * Перечисление идентификаторов звуков
+ */
+enum SoundId {
+	rain = 'rain',
+	winter = 'winter',
+	summer = 'summer',
+}
+
+/**
  * Типизация конфигурации звука
  */
 interface ISoundConfig {
-	id: string;
+	id: SoundId;
 	name: string;
 	sound: string;
 	icon: string;
 	background: string;
 }
 
+/**
+ * Типизация текущего воспроизводимого звука
+ */
 interface ICurrentSound {
-	id: string;
+	id: SoundId;
 	icon: string;
 	name: string;
 	isPlaying: boolean;
@@ -33,21 +45,21 @@ interface ICurrentSound {
  */
 const sounds: ISoundConfig[] = [
 	{
-		id: 'rain',
+		id: SoundId.rain,
 		name: 'Дождь',
 		sound: rainSound,
 		icon: rainIcon,
 		background: rainyBg,
 	},
 	{
-		id: 'winter',
+		id: SoundId.winter,
 		name: 'Зима',
 		sound: winterSound,
 		icon: snowIcon,
 		background: winterBg,
 	},
 	{
-		id: 'summer',
+		id: SoundId.summer,
 		name: 'Лето',
 		sound: summerSound,
 		icon: sunIcon,
@@ -55,6 +67,9 @@ const sounds: ISoundConfig[] = [
 	},
 ];
 
+/**
+ * Инициализированная громкость звука
+ */
 const INITIAL_VOLUME: number = 0.5;
 
 /**
